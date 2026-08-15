@@ -1,0 +1,4 @@
+.env
+.admin_secret.hash
+*.log
+scratch/

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WallVault — Cinematic 4K & HD Wallpaper Vault</title>
+    <meta name="description" content="Upload, curate, browse, and download high-resolution HD & 4K wallpapers for free with WallVault.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=30.0">
+    <script>
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            console.error('JS Error:', msg, url, lineNo);
+            const errDiv = document.createElement('div');
+            errDiv.id = 'JS_CRASH_BANNER';
+            errDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#ff0044;color:#fff;font-family:sans-serif;font-size:20px;font-weight:bold;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.5);';
+            errDiv.innerHTML = '⚠️ JS ERROR: ' + msg + ' (File: ' + url + ' Line: ' + lineNo + ')';
+            document.body.appendChild(errDiv);
+            return false;
+        };
+    </script>
+</head>
+<body>
+    <!-- Top Scroll Progress Bar -->
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+
+    <!-- Particle Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Ambient Background Layer -->
+    <div class="ambient-bg">
+        <div class="fixed-bg hero-bg-layer" id="heroBgLayer"></div>
+        <div class="fixed-bg scroll-bg-layer" id="scrollBgLayer"></div>
+        <canvas id="liveCloudCanvas"></canvas>
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="gradient-orb orb-4"></div>
+        <div class="noise-overlay"></div>
+    </div>
+
+    <!-- Mouse Glow Torch Follower -->
+    <div class="mouse-glow" id="mouseGlow"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" id="logo">
+                <div class="logo-icon-wrap">
+                    <svg class="logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="28" height="28" rx="6" stroke="url(#logoGrad)" stroke-width="2.5"/>
+                        <path d="M10 22L16 10L22 22" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="16" cy="14" r="2" fill="url(#logoGrad)"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#ff3b5c"/>
+                                <stop offset="1" stop-color="#ff9a3c"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">Wall<span class="logo-accent">Vault</span></span>
+            </a>
+            <div class="nav-actions">
+                <div class="search-wrapper" id="searchWrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search wallpapers...">
+                    <kbd class="search-kbd">/</kbd>
+                    <div class="search-glow"></div>
+                </div>
+                <button class="btn-stats" id="btnRandomWallpaper" title="Surprise Me! Pick Random Wallpaper">
+                    <span>🎲 Surprise Me</span>
+                </button>
+                <button class="btn-stats" id="btnVaultStats" title="View Vault Analytics">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                    <span>Analytics</span>
+                </button>
+                <button class="btn-stats" id="btnAdminToggle" title="Toggle Admin / Public Mode">
+                    <span id="adminToggleLabel">🛡️ Public Visitor</span>
+                </button>
+                <button class="btn-upload" id="btnUpload">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17,8 12,3 7,8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span>Upload</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Minimalist Brand Header -->
+    <header class="hero" id="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="hero-accent gradient-text animated-gradient">Wallpaper Vault</span>
+            </h1>
+        </div>
+    </header>
+
+    <!-- 🔥 Weekly Best Showcase Banner -->
+    <section class="spotlight-section" id="spotlightSection">
+        <div class="container">
+            <div class="spotlight-glass-card" id="spotlightCard">
+                <div class="spotlight-media" id="spotlightMedia"></div>
+                <div class="spotlight-overlay">
+                    <div class="spotlight-content">
+                        <div class="spotlight-badge">
+                            <span class="badge-icon">🔥</span>
+                            <span>MOST DOWNLOADED OF THE WEEK</span>
+                        </div>
+                        <h2 class="spotlight-title" id="spotlightTitle">Featured Wallpaper</h2>
+                        <div class="spotlight-meta">
+                            <span class="spotlight-tag" id="spotlightCategory">Anime</span>
+                            <span class="spotlight-res" id="spotlightRes">3840 × 2160 • 4K</span>
+                        </div>
+                        <div class="spotlight-actions">
+                            <button class="btn-spotlight-inspect" id="btnSpotlightInspect">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                <span>Inspect & Preview</span>
+                            </button>
+                            <button class="btn-spotlight-download" id="btnSpotlightDownload">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span>Download Original</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Category Filter Dock -->
+    <section class="filter-section" id="filterSection">
+        <div class="section-preview-card" id="sectionPreviewCard">
+            <div class="preview-card-header">
+                <div class="preview-card-title-group">
+                    <span class="preview-card-icon" id="prevCardIcon"></span>
+                    <h4 id="prevCardTitle">Nature Section</h4>
+                </div>
+                <span class="preview-card-count" id="prevCardCount">0 Items</span>
+            </div>
+            <div class="preview-card-thumbs" id="prevCardThumbs"></div>
+            <div class="preview-card-footer">
+                <span class="btn-preview-explore" id="btnPreviewExplore">
+                    <span>Open Section</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </span>
+            </div>
+            <div class="preview-card-arrow"></div>
+        </div>
+
+        <div class="container">
+            <div class="filter-bar">
+                <button class="filter-chip active" data-category="all" data-tooltip="✦ ALL WALLPAPERS" onclick="openSectionCategory('all', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    All
+                </button>
+                <button class="filter-chip filter-chip-trending" data-category="trending" data-tooltip="✦ MOST DOWNLOADED THIS WEEK" onclick="openSectionCategory('trending', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3.5z"/></svg>
+                    🔥 Top Weekly
+                </button>
+                <button class="filter-chip filter-chip-fav" data-category="favorites" data-tooltip="✦ YOUR FAVORITES" onclick="openSectionCategory('favorites', this)">
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    Favorites
+                </button>
+                <button class="filter-chip filter-chip-live" data-category="live" data-tooltip="✦ LIVE WALLPAPERS" onclick="openSectionCategory('live', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Live Wallpapers
+                </button>
+                <button class="filter-chip" data-category="nature" data-tooltip="✦ NATURE SECTION" onclick="openSectionCategory('nature', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8c.7 0 1.4.2 2 .5C19 4.9 15.5 2 12 2S5 4.9 5 8.5c.6-.3 1.3-.5 2-.5 2.8 0 5 2.2 5 5h0c0-2.8 2.2-5 5-5z"/><path d="M12 22V13"/><path d="M8 17l4-4 4 4"/></svg>
+                    Nature
+                </button>
+                <button class="filter-chip" data-category="abstract" data-tooltip="✦ ABSTRACT ART" onclick="openSectionCategory('abstract', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                    Abstract
+                </button>
+                <button class="filter-chip" data-category="space" data-tooltip="✦ SPACE & COSMOS" onclick="openSectionCategory('space', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                    Space
+                </button>
+                <button class="filter-chip" data-category="minimal" data-tooltip="✦ MINIMAL DESIGNS" onclick="openSectionCategory('minimal', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Minimal
+                </button>
+                <button class="filter-chip" data-category="architecture" data-tooltip="✦ ARCHITECTURE" onclick="openSectionCategory('architecture', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
+                    Architecture
+                </button>
+                <button class="filter-chip" data-category="anime" data-tooltip="✦ ANIME WORLD" onclick="openSectionCategory('anime', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-4.97 0-9 3.13-9 7s4.03 7 9 7c.7 0 1.37-.08 2-.21L18 20v-3.35C20.03 15.14 21 13.17 21 11c0-3.87-4.03-7-9-7z"/></svg>
+                    Anime
+                </button>
+                <button class="filter-chip" data-category="fantasy" data-tooltip="✦ FANTASY REALM" onclick="openSectionCategory('fantasy', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                    Fantasy
+                </button>
+                <button class="filter-chip" data-category="other" data-tooltip="✦ OTHER CREATIONS" onclick="openSectionCategory('other', this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                    Other
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Gallery Section -->
+    <main class="gallery-section" id="gallerySection">
+        <div class="container">
+            <div class="gallery-controls">
+                <div class="gallery-title-group">
+                    <h3 class="gallery-section-heading" id="galleryHeading">All Wallpapers</h3>
+                </div>
+
+                <!-- Aspect Ratio Filter Bar -->
+                <div class="aspect-filter-bar" id="aspectFilterBar">
+                    <button class="aspect-chip active" data-ratio="all">✨ All Ratios</button>
+                    <button class="aspect-chip" data-ratio="16:9">💻 Widescreen (16:9)</button>
+                    <button class="aspect-chip" data-ratio="9:16">📱 Smartphone (9:16)</button>
+                    <button class="aspect-chip" data-ratio="21:9">🖥️ Ultrawide (21:9)</button>
+                </div>
+
+                <!-- Palette Vault Color Orb Filter Bar -->
+                <div class="color-filter-bar" id="colorFilterBar">
+                    <span class="color-bar-label">Palette Vault:</span>
+                    <button class="color-orb active" data-color="all" title="All Color Tones" style="background: linear-gradient(135deg, #ff4d6d, #3b82f6, #10b981);"></button>
+                    <button class="color-orb" data-color="red" title="Crimson & Sunset Red (#ff4d6d)" style="background: #ff4d6d;"></button>
+                    <button class="color-orb" data-color="purple" title="Cyber Violet & Magenta (#a855f7)" style="background: #a855f7;"></button>
+                    <button class="color-orb" data-color="blue" title="Electric Azure & Ocean (#3b82f6)" style="background: #3b82f6;"></button>
+                    <button class="color-orb" data-color="green" title="Emerald & Forest Green (#10b981)" style="background: #10b981;"></button>
+                    <button class="color-orb" data-color="yellow" title="Amber & Gold (#f59e0b)" style="background: #f59e0b;"></button>
+                    <button class="color-orb" data-color="dark" title="Obsidian & Midnight (#181824)" style="background: #181824; border: 1px solid rgba(255,255,255,0.2);"></button>
+                </div>
+
+                <div class="gallery-controls-right">
+                    <button class="btn-batch-toggle" id="btnBatchToggle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        <span>Select Mode</span>
+                    </button>
+                    <button class="btn-shortcuts-trigger" id="btnShortcutsTrigger" title="Keyboard Shortcuts (?)">
+                        <kbd>?</kbd>
+                    </button>
+                    <div class="sort-wrapper">
+                        <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+                        <select id="sortSelect" class="sort-select">
+                            <option value="newest">🕒 Newest First</option>
+                            <option value="oldest">⏳ Oldest First</option>
+                            <option value="downloads">🔥 Most Downloaded</option>
+                            <option value="resolution">📐 Highest Resolution</option>
+                            <option value="name">🔤 Name (A - Z)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gallery Grid -->
+            <div class="gallery-grid" id="galleryGrid"></div>
+
+            <!-- Empty State Fallback -->
+            <div class="empty-state" id="emptyState" style="display:none;">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="8" y="8" width="64" height="64" rx="12" stroke-dasharray="6 4"/>
+                        <path d="M28 52l8-10 6 7 8-14 10 17H20z" stroke-width="1.5"/>
+                        <circle cx="30" cy="28" r="5"/>
+                    </svg>
+                </div>
+                <h2 class="empty-title">No wallpapers found</h2>
+                <p class="empty-subtitle">Try searching or uploading a new wallpaper</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Exclusive Studio Upload Modal -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-glass modal-upload">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">📤</span>
+                    <h2 class="modal-title">Upload Wallpaper</h2>
+                </div>
+                <button class="modal-close" id="uploadModalClose" title="Close (Esc)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" id="fileInput" multiple accept="image/*,video/mp4,video/webm" class="file-input-hidden" style="display:none;">
+                    <div class="drop-zone-content" id="dropZoneContent">
+                        <div class="drop-icon-ring">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <p class="drop-title">Drag & drop wallpapers here</p>
+                        <p class="drop-subtitle">or <span class="drop-browse">browse files</span> from your computer</p>
+                        <p class="drop-formats">Supports JPG, PNG, WEBP, MP4, WEBM</p>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group form-grow">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <label for="uploadTitle" style="margin-bottom: 0;">Wallpaper Title</label>
+                            <button type="button" id="btnSmartAutoTitle" style="background: linear-gradient(135deg, rgba(255,77,109,0.2), rgba(245,158,11,0.2)); border: 1px solid rgba(255,77,109,0.4); color: #ff8e72; padding: 3px 10px; border-radius: 100px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease;">
+                                <span>✨ Smart Name</span>
+                            </button>
+                        </div>
+                        <input type="text" id="uploadTitle" class="form-input" placeholder="e.g. Anime Sunset Glow (or auto-generated)">
+                    </div>
+                    <div class="form-group form-cat-select">
+                        <label for="uploadCategory">Category Section</label>
+                        <select id="uploadCategory" class="form-select">
+                            <option value="nature">🌿 Nature</option>
+                            <option value="abstract">🌀 Abstract</option>
+                            <option value="space">🌌 Space</option>
+                            <option value="minimal">▬ Minimal</option>
+                            <option value="architecture">🏛 Architecture</option>
+                            <option value="anime" selected>🎌 Anime</option>
+                            <option value="fantasy">🏰 Fantasy</option>
+                            <option value="live">⚡ Live Wallpapers</option>
+                            <option value="other">✦ Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="uploadTags">Tags (comma separated)</label>
+                    <input type="text" id="uploadTags" class="form-input" placeholder="e.g. sunset, anime, girl, landscape">
+                </div>
+
+                <button class="btn-submit-upload" id="btnSubmitUpload">
+                    <span>Upload to WallVault</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox with Multi-Frame Device Simulator -->
+    <div class="lightbox-overlay" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <button class="lightbox-nav lightbox-prev" id="lightboxPrev">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="lightbox-nav lightbox-next" id="lightboxNext">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <div class="lightbox-content">
+            <div class="device-frame-wrapper" id="deviceFrameWrapper">
+                <div class="device-notch" id="deviceNotch"></div>
+                <div class="lightbox-media-wrap" id="lightboxMediaWrap"></div>
+                <div class="mobile-pan-indicator" id="mobilePanIndicator" style="display: none;">
+                    <span class="pan-hint">↔ Drag wallpaper left & right to adjust</span>
+                    <input type="range" min="0" max="100" value="50" id="mobilePanRange" class="mobile-pan-range">
+                </div>
+            </div>
+
+            <div class="lightbox-info-bar">
+                <div class="lightbox-meta">
+                    <h3 class="lightbox-title" id="lightboxTitle"></h3>
+                    <div class="lightbox-tags" id="lightboxTags"></div>
+                    <div class="lightbox-spectrum" id="lightboxSpectrum" title="Click swatch to copy #HEX code"></div>
+                </div>
+
+                <div class="device-selector" id="deviceSelector">
+                    <button class="device-btn active" data-mode="full" title="Original Full Aspect">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                        <span>Full</span>
+                    </button>
+                    <button class="device-btn" data-mode="desktop" title="Desktop Monitor (16:9)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <span>Desktop</span>
+                    </button>
+                    <button class="device-btn" data-mode="mobile" title="Smartphone (9:16)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                        <span>Mobile</span>
+                    </button>
+                </div>
+
+                <div class="lightbox-actions">
+                    <button class="btn-like-lightbox" id="btnLightboxLike" title="Favorite">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                    <button class="btn-crop-lightbox" id="btnLightboxCrop" title="Precision Crop & Fit Studio">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                    </button>
+                    <button class="btn-crop-lightbox" id="btnLightboxCopy" title="Copy Image to Clipboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                    <select class="ambient-select" id="ambientEffectSelect" title="Live Ambient Particle FX">
+                        <option value="none">✨ Ambient FX: Off</option>
+                        <option value="starfield">✨ Starfield Dust</option>
+                        <option value="rain">🌧️ Ambient Rain</option>
+                        <option value="blossom">🌸 Cherry Petals</option>
+                        <option value="matrix">🟢 Cyber Matrix</option>
+                    </select>
+                    <button class="btn-delete-lightbox" id="btnLightboxDelete" title="Delete Wallpaper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                    <button class="btn-download-primary" id="btnLightboxDownload">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Download</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Zen Slideshow Overlay -->
+    <div class="slideshow-overlay" id="slideshowOverlay" style="display: none;">
+        <div class="slideshow-media-container" id="slideshowMediaContainer"></div>
+        <div class="slideshow-controls">
+            <div class="slideshow-info">
+                <h2 id="slideshowTitle">Wallpaper Title</h2>
+                <span id="slideshowCounter">1 / 10</span>
+            </div>
+            <div class="slideshow-btn-group">
+                <button id="btnSlideshowPrev" title="Previous (←)">⟨</button>
+                <button id="btnSlideshowTogglePlay" title="Pause / Play (Space)">⏸</button>
+                <button id="btnSlideshowNext" title="Next (→)">⟩</button>
+                <button id="btnSlideshowClose" title="Exit Slideshow (Esc)">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ultra-Premium Floating Selection Dock -->
+    <div class="selection-dock" id="batchActionBar" style="display: none;">
+        <!-- Left: Status Pill -->
+        <div class="dock-status-pill">
+            <span class="dock-check-icon">✓</span>
+            <span class="dock-count-badge" id="batchCountBadge">0 Selected</span>
+            <span class="dock-divider">·</span>
+            <span class="dock-size-badge" id="batchSizeBadge">0 MB</span>
+        </div>
+
+        <!-- Center: Quick Smart Selection Segment -->
+        <div class="dock-segmented-group">
+            <button class="dock-pill-btn" id="btnBatchSelectAll">
+                <span id="btnBatchSelectAllText">Select All</span>
+            </button>
+            <button class="dock-pill-btn" id="btnBatchSelect4K">4K Only</button>
+            <button class="dock-pill-btn" id="btnBatchSelectMobile">Mobile</button>
+        </div>
+
+        <div class="dock-v-divider"></div>
+
+        <!-- Right: Primary Action Group -->
+        <div class="dock-action-group">
+            <button class="dock-action-btn fav-btn" id="btnBatchFav" title="Add Selected to Favorites">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>Favorite</span>
+            </button>
+            <button class="dock-action-btn download-btn" id="btnBatchDownload" title="Download Selected Wallpapers">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download</span>
+            </button>
+            <button class="dock-action-btn delete-btn" id="btnBatchDelete" title="Delete Selected">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+            <button class="dock-close-btn" id="btnBatchCancel" title="Close Selection (Esc)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Vault Analytics Dashboard Modal -->
+    <div class="modal-overlay" id="analyticsModal">
+        <div class="modal-glass modal-analytics">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">📊</span>
+                    <h2>Vault Analytics</h2>
+                </div>
+                <button class="modal-close" id="analyticsModalClose">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <span class="analytics-val" id="analyticsTotalCount">0</span>
+                        <span class="analytics-lbl">Total Wallpapers</span>
+                    </div>
+                    <div class="analytics-card">
+                        <span class="analytics-val" id="analyticsFavCount">0</span>
+                        <span class="analytics-lbl">❤️ Favorites</span>
+                    </div>
+                    <div class="analytics-card">
+                        <span class="analytics-val" id="analyticsTopRes">4K</span>
+                        <span class="analytics-lbl">Top Quality</span>
+                    </div>
+                </div>
+                <div class="cat-distribution">
+                    <h4>Category Breakdown</h4>
+                    <div class="cat-bars" id="categoryBars"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal-overlay" id="shortcutsModal">
+        <div class="modal-glass modal-shortcuts">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">⚡</span>
+                    <h2>Keyboard Shortcuts</h2>
+                </div>
+                <button class="modal-close" id="shortcutsModalClose">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcuts-list">
+                    <div class="shortcut-row"><kbd>/</kbd> <span>Focus Search Input</span></div>
+                    <div class="shortcut-row"><kbd>Esc</kbd> <span>Close Lightbox / Modals</span></div>
+                    <div class="shortcut-row"><kbd>←</kbd> <kbd>→</kbd> <span>Navigate Lightbox Gallery</span></div>
+                    <div class="shortcut-row"><kbd>?</kbd> <span>Toggle Shortcuts Cheatsheet</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Precision Crop Studio Modal -->
+    <div class="modal-overlay" id="cropStudioModal">
+        <div class="modal-glass modal-crop-studio">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">✂️</span>
+                    <h2 class="modal-title">Precision Crop Studio</h2>
+                </div>
+                <button class="modal-close" id="cropStudioModalClose" title="Close (Esc)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="crop-canvas-wrapper" id="cropCanvasWrapper">
+                    <canvas id="cropCanvas"></canvas>
+                </div>
+                <div class="crop-controls-panel">
+                    <div class="crop-preset-list">
+                        <button class="crop-preset-chip active" data-w="1920" data-h="1080">💻 FHD (1920×1080)</button>
+                        <button class="crop-preset-chip" data-w="2560" data-h="1440">🖥️ 2K (2560×1440)</button>
+                        <button class="crop-preset-chip" data-w="3840" data-h="2160">✦ 4K (3840×2160)</button>
+                        <button class="crop-preset-chip" data-w="1080" data-h="1920">📱 Mobile (1080×1920)</button>
+                        <button class="crop-preset-chip" data-w="1080" data-h="1080">🔲 Square (1080×1080)</button>
+                    </div>
+                    <button class="btn-submit-upload" id="btnExportCropped" style="margin-top: 14px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Export Custom Cropped Wallpaper</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Authorization & 2-Step Email Verification Modal -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-glass modal-shortcuts" style="max-width: 460px;">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">👑</span>
+                    <h2 class="modal-title" id="adminModalTitle">Admin Authorization</h2>
+                </div>
+                <button class="modal-close" id="adminModalClose" title="Close (Esc)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <!-- Step 1 Container: Credentials -->
+                <div id="adminStep1Container">
+                    <p style="color: rgba(255,255,255,0.7); font-size: 0.88rem; margin-bottom: 18px;" id="adminModalDesc">
+                        Enter your Admin credentials to receive a <strong>6-Digit 2-Step Security Code</strong> on Gmail.
+                    </p>
+
+                    <!-- Gmail Input -->
+                    <div style="margin-bottom: 14px;">
+                        <label style="display: block; color: var(--text-secondary); font-size: 0.82rem; font-weight: 700; margin-bottom: 6px;">Admin Gmail</label>
+                        <input type="email" id="adminEmailInput" placeholder="Enter Admin Gmail..." style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 0.95rem; box-sizing: border-box;">
+                    </div>
+
+                    <!-- Password Input -->
+                    <div style="margin-bottom: 22px;">
+                        <label style="display: block; color: var(--text-secondary); font-size: 0.82rem; font-weight: 700; margin-bottom: 6px;">Admin Password</label>
+                        <input type="password" id="adminPasswordInput" placeholder="Enter your password..." style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 0.95rem; box-sizing: border-box;">
+                    </div>
+
+                    <button class="btn-submit-upload" id="btnAdminSubmit" style="width: 100%;">
+                        <span id="btnAdminSubmitText">Continue to 2-Step Verification ➔</span>
+                    </button>
+                </div>
+
+                <!-- Step 2 Container: 6-Digit Email Code -->
+                <div id="adminStep2Container" style="display: none; text-align: center;">
+                    <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 77, 109, 0.15); border: 1px solid rgba(255, 77, 109, 0.4); color: #ff4d6d; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 24px;">
+                        ✉️
+                    </div>
+                    <h3 style="color: #fff; font-size: 1.15rem; font-weight: 700; margin-bottom: 6px;">2-Step Email Security Code</h3>
+                    <p style="color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-bottom: 20px;">
+                        A 6-digit security code was sent to <strong id="verifyTargetEmail" style="color: #ff9a3c;">yourname@gmail.com</strong>.
+                    </p>
+
+                    <!-- 6 Digit Input Group -->
+                    <div class="digit-input-group" style="display: flex; gap: 8px; justify-content: center; margin-bottom: 24px;">
+                        <input type="text" maxlength="1" class="otp-digit" data-idx="0" style="width: 44px; height: 52px; text-align: center; font-size: 1.4rem; font-weight: 800; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box;">
+                        <input type="text" maxlength="1" class="otp-digit" data-idx="1" style="width: 44px; height: 52px; text-align: center; font-size: 1.4rem; font-weight: 800; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box;">
+                        <input type="text" maxlength="1" class="otp-digit" data-idx="2" style="width: 44px; height: 52px; text-align: center; font-size: 1.4rem; font-weight: 800; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box;">
+                        <input type="text" maxlength="1" class="otp-digit" data-idx="3" style="width: 44px; height: 52px; text-align: center; font-size: 1.4rem; font-weight: 800; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box;">
+                        <input type="text" maxlength="1" class="otp-digit" data-idx="4" style="width: 44px; height: 52px; text-align: center; font-size: 1.4rem; font-weight: 800; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box;">
+                        <input type="text" maxlength="1" class="otp-digit" data-idx="5" style="width: 44px; height: 52px; text-align: center; font-size: 1.4rem; font-weight: 800; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box;">
+                    </div>
+
+                    <button class="btn-submit-upload" id="btnVerify2FA" style="width: 100%; margin-bottom: 12px;">
+                        <span>Verify Security Code & Unlock Admin</span>
+                    </button>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                        <button type="button" id="btnResend2FA" style="background: none; border: none; color: #ff8e72; font-weight: 600; cursor: pointer;">Resend Code 🔄</button>
+                        <button type="button" id="btnBackToStep1" style="background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer;">← Change Email</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- JSZip Library for 1-Click ZIP Archive Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <!-- Local Application Scripts -->
+    <script src="supabase-config.js" charset="utf-8"></script>
+    <script src="app.js?v=42.0" charset="utf-8"></script>
+    <!-- Optional External Cloud SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+</body>
+</html>
