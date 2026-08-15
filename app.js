@@ -640,7 +640,7 @@
 
         const a = document.createElement('a');
         a.href = w.dataUrl;
-        a.download = `${w.title.replace(/[^a-zA-Z0-9]/g, '_')}_WallVault.jpg`;
+        a.download = `${w.title.replace(/[^a-zA-Z0-9]/g, '_')}_PixelAura.jpg`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1185,7 +1185,7 @@
                 showToast(`Packaging ${ids.length} wallpapers into ZIP... 📦`, 'info');
                 try {
                     const zip = new JSZip();
-                    const folder = zip.folder("WallVault-Collection");
+                    const folder = zip.folder("PixelAura-Collection");
 
                     for (let i = 0; i < ids.length; i++) {
                         const w = wallpapers.find(item => item.id === ids[i]);
@@ -1216,7 +1216,7 @@
                     const content = await zip.generateAsync({ type: "blob" });
                     const link = document.createElement('a');
                     link.href = URL.createObjectURL(content);
-                    link.download = `WallVault-Collection-${Date.now()}.zip`;
+                    link.download = `PixelAura-Collection-${Date.now()}.zip`;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);

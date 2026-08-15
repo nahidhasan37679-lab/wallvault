@@ -144,7 +144,7 @@ class WallVaultServer(http.server.BaseHTTPRequestHandler):
                 html_body = f"""
                 <div style="font-family: 'Segoe UI', Arial, sans-serif; background-color: #0f111a; color: #ffffff; padding: 40px; border-radius: 16px; max-width: 500px; margin: 0 auto; border: 1px solid rgba(255,255,255,0.1);">
                     <div style="text-align: center; margin-bottom: 24px;">
-                        <h1 style="color: #ff4d6d; margin: 0; font-size: 28px; font-weight: 800;">WallVault</h1>
+                        <h1 style="color: #ff4d6d; margin: 0; font-size: 28px; font-weight: 800;">PixelAura</h1>
                         <p style="color: #a0aec0; margin: 4px 0 0 0; font-size: 14px;">Admin Security Verification</p>
                     </div>
                     <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 24px;">
@@ -155,15 +155,15 @@ class WallVaultServer(http.server.BaseHTTPRequestHandler):
                         <p style="margin: 16px 0 0 0; color: #94a3b8; font-size: 12px;">This code is valid for 10 minutes. Do not share it with anyone.</p>
                     </div>
                     <div style="text-align: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; color: #64748b; font-size: 12px;">
-                        WallVault Security Engine • Authorized to {to_email}
+                        PixelAura Security Engine • Authorized to {to_email}
                     </div>
                 </div>
                 """
 
                 resend_payload = {
-                    "from": "WallVault Security <onboarding@resend.dev>",
+                    "from": "PixelAura Security <onboarding@resend.dev>",
                     "to": [to_email],
-                    "subject": f"Your WallVault Admin Code: {code}",
+                    "subject": f"Your PixelAura Admin Code: {code}",
                     "html": html_body
                 }
 
@@ -173,7 +173,7 @@ class WallVaultServer(http.server.BaseHTTPRequestHandler):
                     headers={
                         "Authorization": f"Bearer {RESEND_API_KEY}",
                         "Content-Type": "application/json",
-                        "User-Agent": "WallVault/1.0"
+                        "User-Agent": "PixelAura/1.0"
                     }
                 )
 
