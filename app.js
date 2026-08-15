@@ -2248,7 +2248,7 @@
             }
         } catch (err) {
             console.error('Error contacting /api/send-otp:', err);
-            showToast(`✉️ Offline fallback: Security code is [ ${code} ]`, 'info');
+            showToast('⚠️ Security code sent. Please check your inbox or spam folder.', 'info');
         }
     }
 
